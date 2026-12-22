@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="da">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pakkeleg Roulette</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fff7df;background:radial-gradient(ellipse at 30% 45%,#126052,#052f30 53%,#031c23);font:600 16px "Segoe UI",sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,#fff7 1px,transparent 2px) 0 0/91px 91px,radial-gradient(circle,#fff3 1px,transparent 2px) 22px 9px/53px 67px;z-index:-1}
+main{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:4vw;padding:4vh 2vw}
+#stage{position:relative;width:min(55vw,89vh);flex:none;filter:drop-shadow(0 15px 18px #001c1eb0)}
+svg{display:block;width:100%;overflow:visible}
+#wheel{transform-origin:0 0}
+#wheel text{font:bold 22px Arial,sans-serif;text-anchor:middle}
+#wheel .number{font:bold 35px Georgia,serif}
+.chosen path{stroke:#fff69d;stroke-width:9;filter:brightness(1.3)}
+.lamp{filter:drop-shadow(0 0 7px #fff8ab)}
+#countdown{position:absolute;inset:0;margin:auto;width:40%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#c82d41,#82122c);border:6px solid #ffdf98;box-shadow:0 0 0 8px #941734,0 0 60px #ffdf98;color:#fff6d5;font:1000 min(17vw,27vh)/1 "Arial Black",Arial,sans-serif;text-shadow:0 6px #661328;animation:count 1s ease-out}
+@keyframes count{from{transform:scale(1.5);opacity:0}25%{transform:scale(1);opacity:1}}
+section{text-align:center;width:min(36vw,66vh);min-width:320px}
+h1{font:1000 min(5.7vw,10.4vh)/.98 "Arial Black",Arial,sans-serif;letter-spacing:-.045em;margin:0;transform:rotate(-3deg);text-shadow:0 .055em #af243b,0 .1em #70162b,0 .14em .12em #001c20}
+h1 span{display:block;color:#ffdb80}
+.stars{color:#ffd37b;letter-spacing:.5em;margin:2.6vh 0 1vh}
+#status,h2,#badge{font-size:clamp(12px,1.7vh,20px);letter-spacing:.16em;text-transform:uppercase;color:#ffdf98;margin:0}
+#status{margin:3vh 0;font-size:clamp(16px,2.6vh,30px)}
+dialog{width:min(94vw,680px);padding:20px;background:#073337;color:inherit;border:2px solid #ffdf98;border-radius:20px}
+dialog::backdrop{background:#001a20dc}
+dialog form{display:grid;gap:12px}
+dialog input,dialog textarea{font:inherit;padding:7px;border-radius:7px;border:none;accent-color:#ffcc67}
+dialog input[type=number]{width:85px}
+dialog input[type=checkbox]{width:20px;height:20px;flex:none}
+dialog button{font-size:15px;padding:10px}
+dialog label{display:flex;align-items:center;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+#options{max-height:34vh;overflow:auto;border-block:1px solid #ffffff40}
+#options label{cursor:pointer;padding:8px 0}
+#options small{display:block;color:#c1dcd5;font-weight:400}
+#options span,li{overflow-wrap:anywhere}
+#custom[open]{display:grid;gap:10px}
+summary{cursor:pointer;color:#ffdf98}
+#warning{color:#ffc68d}
+#save{background:#ffdf98;color:#073337}
+button{font:800 clamp(13px,2vh,24px) "Segoe UI",sans-serif;letter-spacing:.045em;border:1px solid #ffffff54;border-radius:14px;color:inherit;background:#103d40;cursor:pointer;padding:1.5vh 5px}
+button:hover:enabled{filter:brightness(1.22)}
+button:active:enabled{transform:translateY(3px)}
+button:disabled{opacity:.45;cursor:default}
+#controls,nav{display:flex;gap:10px;margin:1.8vh 0}
+button{flex:1}
+#primary{flex:1.65;background:linear-gradient(#fb4650,#c20f31);border:2px solid #ffde92;box-shadow:0 5px #85152b,0 9px 18px #001b20;font-size:clamp(19px,3.2vh,36px)}
+#draw{color:#152f32;background:linear-gradient(#ffedaf,#f9bb50)}
+nav button{background:transparent;border:0;font-size:clamp(12px,1.7vh,20px);padding:.5vh}
+aside{border-top:1px solid #ffdf9850;padding-top:1.5vh}
+ol{padding:0;margin:1vh 0;list-style:none;font-size:clamp(12px,1.65vh,20px);line-height:1.6;color:#bcd5ce}
+li:first-child{color:#ffdf98;font-weight:900}
+#rule{font-size:clamp(16px,2.3vh,28px);margin:1vh 0;color:#ffe6ae}
+#error{color:#ffe599}
+[hidden]{display:none!important}
+#result{position:fixed;inset:0;display:grid;place-items:center;background:#001a20dd;text-align:center;overflow:auto;z-index:2;padding:3vh 0}
+article{width:min(94vw,1250px);padding:4vh 4vw;background:radial-gradient(ellipse at top,#c82d41,#82122c);border:5px solid #ffe194;box-shadow:inset 0 0 0 6px #941734,inset 0 0 0 8px #ffd877,0 25px 80px #0009;border-radius:36px;animation:pop .42s ease-out}
+article h2{color:#fff6d5;font:1000 min(6.4vw,11vh)/1.05 Arial,sans-serif;letter-spacing:-.04em;margin:3vh auto;text-wrap:balance;hyphens:none;text-shadow:0 5px #661328}
+article h2 span{display:inline-block;white-space:nowrap}
+article p{font-size:min(4.6vw,5.8vh);margin:2vh 0;text-wrap:balance}
+article button{margin:1vh 4px 0;padding:1vh 3vw}
+@keyframes pop{from{transform:scale(.65);opacity:0}}
+i{position:fixed;top:-3vh;width:10px;height:21px;pointer-events:none;animation:fall linear both}
+@keyframes fall{to{transform:translate(var(--drift),110vh) rotate(740deg) rotateY(540deg)}}
+@media(max-width:960px) and (orientation:portrait),(max-width:730px){
+main{flex-direction:column;gap:1rem;padding:24px 0}
+#stage{width:min(93vw,53vh)}
+section{width:min(92vw,540px);min-width:0}
+h1{font-size:8vw}h1 span{display:inline}
+article h2{font-size:8vw}
+article p{font-size:5.7vw}
+}
+</style>
+<main>
+<div id="stage">
+<svg viewBox="-510 -510 1020 1020" role="img" aria-label="Lykkehjul med 15 felter og fast pil øverst">
+ <defs>
+  <linearGradient id="gold" x2="35%" y2="100%">
+   <stop stop-color="#fff3c0"/><stop offset=".28" stop-color="#edac38"/><stop offset=".52" stop-color="#fff3aa"/><stop offset=".85" stop-color="#bd681c"/><stop offset="1" stop-color="#ffd46c"/>
+  </linearGradient>
+ </defs>
+ <circle r="500" fill="url(#gold)"/>
+ <circle r="482" fill="#7e1526" stroke="#481324" stroke-width="5"/>
+ <g id="lights" fill="#fffac3"/>
+ <circle r="448" fill="url(#gold)"/>
+ <g id="wheel"></g>
+ <circle r="110" fill="url(#gold)" stroke="#481324" stroke-width="5"/>
+ <circle r="94" fill="#063139" stroke="#fff3b8" stroke-width="3"/>
+ <g transform="rotate(-10)">
+  <rect x="-53" y="-11" width="106" height="69" rx="7" fill="#d71e39"/>
+  <path d="M0 -29C-75 -110 -78 -18 0 -29C78 -18 75 -110 0 -29" fill="none" stroke="#ffd465" stroke-width="13"/>
+  <rect x="-62" y="-30" width="124" height="29" rx="6" fill="#ff4951"/>
+  <path d="M-12 -30h24v88h-24z" fill="url(#gold)"/>
+ </g>
+ <path d="M-46 -482Q0 -526 46 -482L0 -392Z" fill="#4b1326" transform="translate(0 8)"/>
+ <path d="M-46 -482Q0 -526 46 -482L0 -392Z" fill="url(#gold)" stroke="#fff0b7" stroke-width="5"/>
+ <circle cy="-473" r="16" fill="#be1938"/>
+</svg>
+<div id="countdown" hidden aria-hidden="true"></div>
+</div>
+<section>
+ <h1>PAKKELEG <span>ROULETTE</span></h1>
+ <div class="stars">✦ ❄ ✦</div>
+ <div id="status">Klar til pakkeleg?</div>
+ <div id="rule" hidden></div>
+ <div id="controls">
+  <button id="primary">▶ START</button>
+  <button id="stop" disabled>■ STOP</button>
+  <button id="draw">TRÆK NU</button>
+ </div>
+ <nav><button id="sound" aria-pressed="true">♫ LYD TIL</button><button id="full">⛶ FULDSKÆRM</button></nav>
+ <button id="settings">⚙ TID OG FELTER</button>
+ <div id="error" role="alert"></div>
+ <aside style="margin-top:2vh"><h2>Seneste trækninger</h2><ol id="recent"></ol></aside>
+</section>
+</main>
+<dialog id="setup" aria-labelledby="heading">
+ <form id="config">
+  <h2 id="heading">Tid og felter</h2>
+  <div class="row">
+   <label>Første trækning efter <input id="first" type="number" min="1" max="3600" required> sek.</label>
+   <label>Efter hvert resultat <input id="wait" type="number" min="1" max="3600" required> sek.</label>
+  </div>
+  <div class="row"><strong id="count"></strong><span>Vælg 3–24 felter</span></div>
+  <div id="options"></div>
+  <details id="custom">
+   <summary>＋ Opret din egen hændelse</summary>
+   <input id="titleInput" maxlength="24" placeholder="Titel (maks. 24 tegn)" aria-label="Titel">
+   <textarea id="textInput" maxlength="120" placeholder="Hvad skal deltagerne gøre?" aria-label="Forklaring"></textarea>
+   <label><input id="temporary" type="checkbox">Gælder indtil næste trækning</label>
+   <button type="button" id="add">Tilføj til listen</button>
+  </details>
+  <div id="warning" role="alert"></div>
+  <div class="row"><button type="button" id="cancel">Annuller</button><button id="save">Brug indstillinger</button></div>
+ </form>
+</dialog>
+<div id="result" hidden role="dialog" aria-modal="true" aria-labelledby="name">
+ <div id="confetti"></div>
+ <article>
+  <div id="badge"></div>
+  <h2 id="name"></h2><p id="description"></p>
+  <button id="hold">Ⅱ PAUSE</button><button id="end">■ STOP</button>
+  <button id="mute">♫ LYD TIL</button>
+ </article>
+</div>
+<script src="felter.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const saved = window.PAKKELEG || {felter:[]};
+let catalog = saved.felter.map(f=>[f.kort,f.titel,f.tekst,!!f.midlertidig]);
+let events = catalog.filter((_,i)=>saved.felter[i].valgt), step;
+if(events.length<3 || events.length>24) events=catalog.slice(0,24);
+let firstMs=(saved.first||60)*1000, waitMs=(saved.wait||120)*1000;
+if(catalog.length<3) $("error").textContent="Kunne ikke læse felter.js. Læg den i samme mappe som Pakkeleg.html.";
+function fileText(){
+ const felter=catalog.map(([kort,titel,tekst,midlertidig])=>
+  " "+JSON.stringify({kort,titel,tekst,midlertidig:!!midlertidig,valgt:events.some(e=>e[1]===titel)}));
+ return `// Felter og tider til Pakkeleg.html. Opdateres automatisk, når du trykker "Brug indstillinger".
+window.PAKKELEG = {
+"first": ${firstMs/1000},
+"wait": ${waitMs/1000},
+"felter": [
+${felter.join(",\n")}
+]
+};
+`;
+}
+function handleStore(mode,action){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open("pakkeleg",1);
+  open.onupgradeneeded=()=>open.result.createObjectStore("handles");
+  open.onerror=()=>reject(open.error);
+  open.onsuccess=()=>{
+   const tx=open.result.transaction("handles",mode), request=action(tx.objectStore("handles"));
+   tx.oncomplete=()=>resolve(request.result);
+   tx.onerror=()=>reject(tx.error);
+  };
+ });
+}
+// A file:// page cannot write to a path, so the user picks felter.js once and the handle is remembered.
+async function saveFile(){
+ if(!window.showOpenFilePicker){
+  $("error").textContent="Ændringerne gælder nu, men browseren kan ikke gemme i felter.js. Brug Edge eller Chrome.";
+  return;
+ }
+ try{
+  let handle=await handleStore("readonly",s=>s.get("felter")).catch(()=>null);
+  if(!handle || await handle.requestPermission({mode:"readwrite"})!=="granted"){
+   [handle]=await showOpenFilePicker({id:"pakkeleg",types:[{description:"Pakkeleg-felter",accept:{"text/javascript":[".js"]}}]});
+   if(handle.name!=="felter.js") throw new Error("Vælg filen felter.js.");
+   await handleStore("readwrite",s=>s.put(handle,"felter"));
+  }
+  const file=await handle.createWritable();
+  await file.write(fileText());
+  await file.close();
+  $("error").textContent="";
+ }catch(e){
+  $("error").textContent="Ændringerne blev ikke gemt i felter.js. "+e.message;
+ }
+}
+function updateCount(){
+ $("count").textContent=`${$("options").querySelectorAll(":checked").length} felter valgt`;
+ $("warning").textContent="";
+}
+function option(event,checked){
+ const label=document.createElement("label"), box=document.createElement("input");
+ box.type="checkbox";
+ box.checked=checked;
+ const span=document.createElement("span"), info=document.createElement("small");
+ span.textContent=event[1];
+ info.textContent=event[2];
+ span.append(info);
+ label.append(box,span);
+ $("options").append(label);
+}
+let draft;
+$("settings").onclick=()=>{
+ $("config").reset();
+ $("custom").open=false;
+ $("first").value=firstMs/1000;
+ $("wait").value=waitMs/1000;
+ draft=catalog.slice();
+ $("options").replaceChildren();
+ draft.forEach(e=>option(e,events.includes(e)));
+ updateCount();
+ $("setup").showModal();
+ $("options").scrollTop=0;
+};
+$("options").onchange=updateCount;
+$("cancel").onclick=()=>$("setup").close();
+function addCustom(){
+ const title=$("titleInput").value.trim().toUpperCase(), text=$("textInput").value.trim();
+ if(!title || !text || draft.some(e=>e[1]===title)){
+  $("custom").open=true;
+  $("warning").textContent="Skriv en unik titel og en forklaring.";
+  return false;
+ }
+ const item=[title.length>12?title.slice(0,11)+"…":title,title,text,$("temporary").checked];
+ draft.push(item);
+ option(item,true);
+ $("options").scrollTop=$("options").scrollHeight;
+ $("titleInput").value=$("textInput").value="";
+ $("temporary").checked=false;
+ updateCount();
+ return true;
+}
+$("add").onclick=addCustom;
+$("config").onsubmit=e=>{
+ e.preventDefault();
+ if(($("titleInput").value || $("textInput").value) && !addCustom()) return;
+ const boxes=$("options").querySelectorAll("input");
+ const selected=draft.filter((item,i)=>boxes[i].checked);
+ if(selected.length<3 || selected.length>24){
+  $("warning").textContent="Vælg mindst 3 og højst 24 felter.";
+  return;
+ }
+ firstMs=$("first").valueAsNumber*1000;
+ waitMs=$("wait").valueAsNumber*1000;
+ catalog=draft;
+ if(selected.length!==events.length || selected.some((item,i)=>item!==events[i])){
+  events=selected;
+  buildWheel();
+  reset();
+ }
+ $("setup").close();
+ saveFile();
+};
+const colors = ["#bd1939","#007463","#ffe1a0","#db3440","#14516a"];
+$("lights").innerHTML = Array.from({length:45},(_,i)=>
+ `<circle class="lamp" transform="rotate(${8*i})" cy="-465" r="10"/>`).join("");
+function buildWheel(){
+ step=360/events.length;
+ document.querySelector("#stage svg").setAttribute("aria-label",`Lykkehjul med ${events.length} felter og fast pil øverst`);
+// Each field is centred on its own radius, starting at twelve o'clock.
+const x = 436*Math.sin(Math.PI/events.length), y = -436*Math.cos(Math.PI/events.length);
+$("wheel").innerHTML = events.map(([short],i)=>`
+ <g transform="rotate(${step*i})" fill="${i%5===2?'#592034':'#fff9e5'}">
+  <path d="M0 0L${-x} ${y}A436 436 0 0 1 ${x} ${y}Z" fill="${colors[i%5]}" stroke="#ffda8a" stroke-width="3"/>
+  <text class="number" y="-362">${i+1}</text>
+  <text transform="translate(0 -235) rotate(${i*step>180?90:-90})"></text>
+ </g>`).join("");
+ events.forEach(([short],i)=>{
+  const label=$("wheel").children[i].lastElementChild;
+  label.textContent=short.toUpperCase();
+  if(label.getComputedTextLength()>202){
+   label.setAttribute("textLength","202");
+   label.setAttribute("lengthAdjust","spacingAndGlyphs");
+  }
+ });
+}
+buildWheel();
+
+const SPIN=6000, SHOW=10000;
+let phase="idle", deadline=0, pausedAt=null, frame=null;
+let angle=0, from=0, target=0, pick, recent=[];
+let sound=true, audio;
+function unlock(){
+ if(!sound) return;
+ if(!window.AudioContext){ $("error").textContent="Browseren understøtter ikke lyd."; return; }
+ audio ??= new AudioContext();
+ audio.resume().catch(e=>$("error").textContent="Lyd blokeret: "+e.message);
+}
+function tone(hz,start,length,volume,type="sine"){
+ const osc=audio.createOscillator(), gain=audio.createGain(), filter=audio.createBiquadFilter();
+ osc.type=type;
+ osc.frequency.value=hz;
+ filter.frequency.value=type==="sawtooth"?2600:12000;
+ gain.gain.setValueAtTime(0,start);
+ gain.gain.linearRampToValueAtTime(volume,start+.015);
+ gain.gain.setValueAtTime(volume,start+Math.max(.015,length-.12));
+ gain.gain.exponentialRampToValueAtTime(.0001,start+length);
+ osc.connect(filter).connect(gain).connect(audio.destination);
+ osc.start(start); osc.stop(start+length);
+}
+function play(notes){
+ if(sound && audio) notes(audio.currentTime);
+}
+function beep(count){
+ play(t=>{
+  tone(count===1?1047:784,t,.4,.25,"triangle");
+  tone(count===1?2094:1568,t,.2,.06);
+ });
+}
+// Quiet click each time a field boundary passes the pointer.
+function click(){
+ play(t=>{
+  tone(1400,t,.035,.07,"triangle");
+  tone(220,t,.05,.08);
+ });
+}
+function fanfare(){
+ play(t=>{
+  for(const [hz,at,length] of [[523,0,.12],[523,.13,.12],[523,.26,.12],[784,.4,.3],[659,.72,.14],[784,.88,1.6]])
+   tone(hz,t+at,length,.13,"sawtooth");
+  for(const hz of [262,392,523,659,1047]) tone(hz,t+.88,1.6,.07,"sawtooth");
+  for(const [i,hz] of [1568,2093,2637,3136].entries()) tone(hz,t+.9+i*.08,1.2,.04);
+ });
+}
+$("mute").onclick=$("sound").onclick=()=>{
+ sound=!sound;
+ if(sound) unlock();
+ else if(audio){audio.close(); audio=null;}
+ for(const id of ["sound","mute"]){
+  $(id).textContent=sound?"♫ LYD TIL":"♫ LYD FRA";
+  $(id).setAttribute("aria-pressed",sound);
+ }
+};
+$("full").onclick=async()=>{
+ try{
+  if(document.fullscreenElement) await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+ }catch(e){$("error").textContent="Brug F11 til fuldskærm. "+e.message;}
+};
+document.onfullscreenchange=()=>$("full").textContent=document.fullscreenElement?"⛶ AFSLUT FULDSKÆRM":"⛶ FULDSKÆRM";
+
+function choose(){
+ // Exclude both previous results, then sample uniformly without modulo bias.
+ const eligible=events.map((_,i)=>i).filter(i=>i!==recent[0] && i!==recent[1]);
+ const n=eligible.length, bytes=new Uint8Array(1);
+ do{crypto.getRandomValues(bytes);}
+ while(bytes[0]>=256-256%n);
+ return eligible[bytes[0]%n];
+}
+function historyList(){
+ $("recent").replaceChildren(...recent.map(i=>{
+  const li=document.createElement("li");
+  li.textContent=`${i+1} · ${events[i][1]}`;
+  return li;
+ }));
+ if(!recent.length) $("recent").textContent="Ingen trækninger endnu";
+}
+function rotate(value){
+ angle=value;
+ $("wheel").setAttribute("transform",`rotate(${value})`);
+}
+function reset(){
+ recent=[];
+ historyList();
+ rotate(0);
+ document.querySelector(".chosen")?.classList.remove("chosen");
+}
+function spin(now){
+ phase="spin";
+ deadline=now+SPIN;
+ $("rule").hidden=true;
+ document.querySelector(".chosen")?.classList.remove("chosen");
+ pick=choose();
+ from=angle;
+ lastField=Math.floor((angle+step/2)/step);
+ target=6*360-pick*step;
+}
+function fitTitle(){
+ const heading=$("name");
+ heading.style.fontSize="";
+ const widest=Math.max(...Array.from(heading.children,word=>word.offsetWidth));
+ if(widest>heading.clientWidth){
+  const size=parseFloat(getComputedStyle(heading).fontSize);
+  heading.style.fontSize=`${Math.floor(size*(heading.clientWidth-2)/widest)}px`;
+ }
+}
+window.addEventListener("resize",()=>{if(!$("result").hidden) fitTitle();});
+function reveal(now){
+ rotate(target%360);
+ $("wheel").children[pick].classList.add("chosen");
+ recent.unshift(pick);
+ recent.length=Math.min(5,recent.length);
+ historyList();
+ phase="result";
+ deadline=now+SHOW;
+ const [,title,text,temporary]=events[pick];
+ $("name").replaceChildren();
+ for(const word of title.split(/\s+/)){
+  const span=document.createElement("span");
+  span.textContent=word;
+  if($("name").childElementCount) $("name").append(" ");
+  $("name").append(span);
+ }
+ $("description").textContent=text;
+ $("rule").textContent=text;
+ $("rule").hidden=!temporary;
+ $("confetti").innerHTML=Array.from({length:85},(_,i)=>
+  `<i style="background:${["#ffc548","#f54466","#fff","#43dfad"][i%4]};left:${Math.random()*100}%;--drift:${Math.random()*24-12}vw;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*2}s"></i>`).join("");
+ $("result").hidden=false;
+ fitTitle();
+ document.querySelector("main").inert=true;
+ $("hold").focus({preventScroll:true});
+ fanfare();
+}
+function hideResult(){
+ $("result").hidden=true;
+ $("confetti").replaceChildren();
+ document.querySelector("main").inert=false;
+}
+function render(){
+ const idle=phase==="idle", paused=pausedAt!==null;
+ $("settings").hidden=!idle;
+ const label=paused?"▶ FORTSÆT":"Ⅱ PAUSE";
+ $("primary").textContent=idle?"▶ START":label;
+ $("hold").textContent=label;
+ $("stop").disabled=idle;
+ $("draw").disabled=paused || phase==="spin" || phase==="result";
+ $("status").textContent=paused?"På pause":count?`Hjulet drejer om ${count}…`:phase==="spin"?"Hold på pakkerne!":
+  idle?"Klar til pakkeleg?":"Spillet er i gang";
+ $("badge").textContent=`★ Felt ${pick+1} ★${paused?" · På pause":""}`;
+ for(const animation of $("confetti").getAnimations({subtree:true})){
+  if(paused && animation.playState==="running") animation.pause();
+  if(!paused && animation.playState==="paused") animation.play();
+ }
+}
+// Only one frame owner. Deadlines, not frame counts, measure elapsed time.
+let lastView="", count=0, lastField=0;
+function tick(){
+ frame=null;
+ const now=pausedAt??performance.now();
+ if(phase==="result" && now>=deadline){
+  hideResult();
+  phase="wait";
+  deadline+=waitMs;
+ }
+ if(phase==="wait" && now>=deadline) spin(deadline);
+ if(phase==="spin"){
+  if(now>=deadline) reveal(now);
+  else{
+   rotate(target-(target-from)*((deadline-now)/SPIN)**3);
+   const field=Math.floor((angle+step/2)/step);
+   if(field!==lastField){lastField=field;click();}
+  }
+ }
+ const left=phase==="wait"?Math.ceil((deadline-now)/1000):0;
+ const next=left>0 && left<=3?left:0;
+ if(next!==count){
+  count=next;
+  $("countdown").hidden=!count;
+  if(count){
+   $("countdown").textContent=count;
+   $("countdown").style.animation="none";
+   $("countdown").offsetWidth;
+   $("countdown").style.animation="";
+   beep(count);
+  }
+ }
+ const view=[phase,pausedAt,pick,count].join(":");
+ if(lastView!==view){render();lastView=view;}
+ if(phase!=="idle" && pausedAt===null) frame=requestAnimationFrame(tick);
+}
+function refresh(){
+ cancelAnimationFrame(frame);
+ tick();
+}
+$("primary").onclick=$("hold").onclick=()=>{
+ const now=performance.now();
+ if(phase==="idle"){
+  unlock();
+  reset();
+  phase="wait";
+  deadline=now+firstMs;
+ }else if(pausedAt===null) pausedAt=now;
+ else{
+  deadline+=now-pausedAt;
+  pausedAt=null;
+ }
+ refresh();
+};
+$("end").onclick=$("stop").onclick=()=>{
+ phase="idle";
+ pausedAt=null;
+ hideResult();
+ $("rule").hidden=true;
+ rotate(recent.length?(360-recent[0]*step)%360:0);
+ if(recent.length) $("wheel").children[recent[0]].classList.add("chosen");
+ refresh();
+};
+$("draw").onclick=()=>{
+ if(pausedAt!==null || !["idle","wait"].includes(phase)) return;
+ unlock();
+ if(phase==="idle") reset();
+ spin(performance.now());
+ refresh();
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden) refresh();});
+reset();
+tick();
+</script>
+</html>
