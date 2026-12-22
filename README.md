@@ -1,5 +1,7 @@
 # Pakkeleg Roulette
 
+Hent mappen som zip fil, og udpak den et sted
+
 Dobbeltklik på **Pakkeleg.html** i Stifinder. Brug en nyere Edge eller Chrome.
 **felter.js** skal ligge i samme mappe. Den indeholder felterne, hvilke der er valgt,
 og ventetiderne. Spillet virker offline, også direkte fra et USB-drev.
